@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes">
+    <title>领导层 · 本周会议全景（清晰日期版）</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: #eef2f6;
+            min-height: 100vh;
+            padding: 1.2rem;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+        }
+
+        .dashboard {
+            max-width: 1600px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 2rem 2rem 1.5rem 1.5rem;
+            box-shadow: 0 30px 60px -15px rgba(0, 30, 60, 0.3);
+            overflow: hidden;
+        }
+
+        .dashboard-header {
+            background: #0b1f33;
+            color: white;
+            padding: 1.2rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 4px solid #3b82f6;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-title i {
+            font-size: 2rem;
+            color: #60a5fa;
+        }
+
+        .header-title h1 {
+            font-weight: 600;
+            font-size: 1.9rem;
+            letter-spacing: -0.5px;
+        }
+
+        .header-title .badge {
+            background: #1e3a5f;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #bfdbfe;
+            margin-left: 0.8rem;
+        }
+
+        .live-time {
+            background: #1e293b;
+            padding: 0.6rem 1.6rem;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 1.2rem;
+            font-weight: 500;
+            border: 1px solid #3b82f6;
+            box-shadow: 0 4px 12px rgba(0, 40, 80, 0.5);
+        }
+
+        .live-time i {
+            color: #fbbf24;
+        }
+
+        .week-range {
+            background: white;
+            margin: 1rem 2rem 0.5rem 2rem;
+            padding: 0.8rem 1.8rem;
+            border-radius: 60px;
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            border: 1px solid #dbeafe;
+            font-weight: 500;
+        }
+
+        .week-range i {
+            color: #2563eb;
+        }
+
+        .toolbar {
+            margin: 0.8rem 2rem 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .legend {
+            display: flex;
+            gap: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .dot-ongoing { background: #10b981; box-shadow: 0 0 0 2px #d1fae5; }
+        .dot-upcoming { background: #3b82f6; }
+        .dot-done { background: #94a3b8; }
+
+        .btn-refresh, .btn-add {
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 40px;
+            padding: 0.5rem 1.4rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #1e293b;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-refresh:hover, .btn-add:hover {
+            background: #f1f5f9;
+            border-color: #3b82f6;
+            box-shadow: 0 4px 10px rgba(0,80,200,0.1);
+        }
+
+        .btn-add i {
+            color: #10b981;
+        }
+
+        /* 新增日程表单 */
+        .add-form-panel {
+            margin: 0 2rem 1.5rem 2rem;
+            padding: 1.5rem 2rem;
+            background: #f8fcff;
+            border-radius: 1.5rem;
+            border: 1px solid #bfdbfe;
+            box-shadow: 0 8px 20px rgba(0,60,120,0.1);
+            display: none;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem 1.5rem;
+            align-items: end;
+        }
+
+        .add-form-panel.visible {
+            display: grid;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .form-field label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #1e293b;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .form-field input, .form-field select {
+            padding: 0.6rem 0.8rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            background: white;
+            outline: none;
+            transition: 0.15s;
+        }
+
+        .form-field input:focus, .form-field select:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 0.8rem;
+            justify-content: flex-end;
+            grid-column: span 2;
+        }
+
+        .btn-submit {
+            background: #2563eb;
+            border: none;
+            color: white;
+            padding: 0.6rem 1.8rem;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #2563eb;
+        }
+
+        .btn-submit:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-cancel {
+            background: white;
+            border: 1px solid #94a3b8;
+            color: #334155;
+            padding: 0.6rem 1.8rem;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-cancel:hover {
+            background: #f1f5f9;
+        }
+
+        /* 表格容器 */
+        .table-wrapper {
+            margin: 0 2rem 2rem 2rem;
+            border-radius: 1.5rem;
+            border: 1px solid #e2e8f0;
+            overflow-x: auto;
+            overflow-y: visible;
+            background: #f9fcff;
+            box-shadow: 0 12px 25px -10px rgba(0,30,60,0.15);
+        }
+
+        .agenda-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1300px;
+            table-layout: fixed;
+            font-size: 0.95rem;
+        }
+
+        .agenda-table th {
+            background: #f0f6ff;
+            color: #1e293b;
+            font-weight: 700;
+            font-size: 1.05rem;
+            padding: 1rem 0.5rem;
+            text-align: center;
+            border-bottom: 3px solid #3b82f6;
+            border-right: 1px solid #d9e2ef;
+        }
+
+        .agenda-table th:last-child {
+            border-right: none;
+        }
+
+        .agenda-table td {
+            vertical-align: top;
+            padding: 0.8rem 0.5rem;
+            border: 1px solid #e9edf3;
+            background: white;
+            height: 200px;
+            transition: background 0.1s ease;
+        }
+
+        .agenda-table td:first-child {
+            background: #f9fbfe;
+            font-weight: 500;
+            color: #0f172a;
+            width: 180px;
+            border-left: 3px solid #3b82f6;
+            padding: 0.8rem 0.8rem;
+        }
+
+        .leader-info-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .leader-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .leader-name i {
+            color: #2563eb;
+            font-size: 1.2rem;
+            width: 24px;
+        }
+
+        .leader-title {
+            font-size: 0.8rem;
+            color: #475569;
+            line-height: 1.4;
+            padding-left: 2rem;
+        }
+
+        /* 会议条目 - 完整信息卡片 */
+        .meeting-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+            padding: 0.6rem 0.7rem;
+            margin-bottom: 0.7rem;
+            border-radius: 8px;
+            border-left: 4px solid transparent;
+            transition: background 0.1s, transform 0.1s;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+            cursor: pointer;
+            background: #ffffff;
+        }
+
+        .meeting-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 14px rgba(0,40,80,0.1);
+        }
+
+        .meeting-item.ongoing {
+            background: #f0fdf4;
+            border-left-color: #10b981;
+        }
+        .meeting-item.upcoming {
+            background: #eff6ff;
+            border-left-color: #3b82f6;
+        }
+        .meeting-item.done {
+            background: #f8fafc;
+            border-left-color: #94a3b8;
+            opacity: 0.8;
+        }
+
+        .meeting-time-range {
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 0.85rem;
+            background: white;
+            padding: 0.15rem 0.6rem;
+            border-radius: 30px;
+            display: inline-block;
+            align-self: flex-start;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 0.1rem;
+        }
+
+        .meeting-title {
+            font-weight: 600;
+            color: #0f172a;
+            font-size: 0.95rem;
+            line-height: 1.3;
+            word-break: break-word;
+        }
+
+        .meeting-location-full {
+            font-size: 0.8rem;
+            color: #475569;
+            background: #f1f5f9;
+            padding: 0.15rem 0.6rem;
+            border-radius: 30px;
+            display: inline-block;
+            align-self: flex-start;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .empty-cell {
+            color: #a0b8d0;
+            font-size: 0.85rem;
+            text-align: center;
+            padding: 0.8rem 0;
+            font-style: italic;
+        }
+
+        .footer-note {
+            padding: 1rem 2rem 1.5rem 2rem;
+            color: #5b6f88;
+            font-size: 0.85rem;
+            border-top: 1px dashed #cbd5e1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <div class="dashboard-header">
+        <div class="header-title">
+            <i class="fas fa-chart-pie"></i>
+            <h1>领导层·本周会议全景 <span class="badge"><i class="fas fa-user-tie"></i> 9位高层</span></h1>
+        </div>
+        <div class="live-time" id="liveClock">
+            <i class="fas fa-clock"></i>
+            <span id="currentTimeText">--:--:--</span>
+        </div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin: 0 2rem;">
+        <div class="week-range" id="weekRangeContainer">
+            <i class="fas fa-calendar-week"></i>
+            <span id="weekRangeText">加载中...</span>
+        </div>
+        <div class="toolbar" style="margin:0;">
+            <div class="legend">
+                <span class="legend-item"><span class="status-dot dot-ongoing"></span> 进行中</span>
+                <span class="legend-item"><span class="status-dot dot-upcoming"></span> 即将开始</span>
+                <span class="legend-item"><span class="status-dot dot-done"></span> 已完成</span>
+            </div>
+            <div style="display: flex; gap: 0.6rem;">
+                <button class="btn-add" id="showAddFormBtn"><i class="fas fa-plus-circle"></i> 新增日程</button>
+                <button class="btn-refresh" id="refreshBtn"><i class="fas fa-rotate"></i> 刷新状态</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增日程表单 -->
+    <div class="add-form-panel" id="addFormPanel">
+        <div class="form-field">
+            <label><i class="fas fa-user-tie"></i> 领导</label>
+            <select id="leaderSelect"></select>
+        </div>
+        <div class="form-field">
+            <label><i class="fas fa-calendar-day"></i> 日期</label>
+            <input type="date" id="meetingDate" required>
+        </div>
+        <div class="form-field">
+            <label><i class="fas fa-clock"></i> 开始时间</label>
+            <input type="time" id="startTime" value="09:00" required>
+        </div>
+        <div class="form-field">
+            <label><i class="fas fa-clock"></i> 结束时间</label>
+            <input type="time" id="endTime" value="10:00" required>
+        </div>
+        <div class="form-field">
+            <label><i class="fas fa-heading"></i> 标题</label>
+            <input type="text" id="meetingTitle" placeholder="战略沟通会" required>
+        </div>
+        <div class="form-field">
+            <label><i class="fas fa-location-dot"></i> 地点</label>
+            <input type="text" id="meetingLocation" placeholder="主会议室" value="会议室" required>
+        </div>
+        <div class="form-actions">
+            <button class="btn-submit" id="submitMeeting"><i class="fas fa-check"></i> 添加</button>
+            <button class="btn-cancel" id="cancelAddForm"><i class="fas fa-times"></i> 取消</button>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="agenda-table" id="agendaTable">
+            <thead id="tableHeader"></thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <div class="footer-note">
+        <span><i class="fas fa-info-circle"></i> 点击会议卡片查看详情 · 状态每分钟自动更新</span>
+        <span><i class="fas fa-building"></i> 总部 · 会议中心</span>
+    </div>
+</div>
+
+<script>
+(function() {
+    // ---------- 辅助函数 ----------
+    const formatTwo = (n) => n.toString().padStart(2, '0');
+
+    function updateClock() {
+        const now = new Date();
+        const h = formatTwo(now.getHours());
+        const m = formatTwo(now.getMinutes());
+        const s = formatTwo(now.getSeconds());
+        document.getElementById('currentTimeText').textContent = `${h}:${m}:${s}`;
+    }
+
+    // 获取本周一 ~ 周日日期对象
+    function getWeekDates() {
+        const today = new Date();
+        const dayOfWeek = today.getDay(); // 0周日 1周一...
+        const monday = new Date(today);
+        if (dayOfWeek === 0) {
+            monday.setDate(today.getDate() - 6);
+        } else {
+            monday.setDate(today.getDate() - (dayOfWeek - 1));
+        }
+        monday.setHours(0,0,0,0);
+        const weekDays = [];
+        for (let i = 0; i < 7; i++) {
+            const d = new Date(monday);
+            d.setDate(monday.getDate() + i);
+            weekDays.push(d);
+        }
+        return weekDays;
+    }
+
+    // 修改点：使用全称星期，并显示“X月X日”
+    function formatDayHeader(date, index) {
+        const weekNames = ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'];
+        const month = date.getMonth() + 1;
+        const day = date.getDate();
+        return `${weekNames[index]} ${month}月${day}日`;
+    }
+
+    // 领导数据
+    const leaders = [
+        { name: '张建峰', title: '首席执行官', avatar: 'fa-user-tie' },
+        { name: '王丽华', title: '首席财务官', avatar: 'fa-user-tie' },
+        { name: '李冠杰', title: '运营总裁', avatar: 'fa-user-tie' },
+        { name: '陈敏', title: '人力总监', avatar: 'fa-user-tie' },
+        { name: '赵一铭', title: '技术副总裁', avatar: 'fa-user-tie' },
+        { name: '周若云', title: '营销总经理', avatar: 'fa-user-tie' },
+        { name: '郑立民', title: '产品高级总监', avatar: 'fa-user-tie' },
+        { name: '吴雅琴', title: '法务顾问', avatar: 'fa-user-tie' },
+        { name: '刘振宇', title: '战略发展部', avatar: 'fa-user-tie' }
+    ];
+
+    const meetingTitles = [
+        '战略复盘会', '预算审批', '绩效面谈', '产品评审', '客户沟通', 
+        '部门协调', '董事会汇报', '招聘终面', '技术研讨会', '供应商洽谈',
+        '市场活动准备', '风险管控会', '投资分析', 'ESG会议', '数字化转型'
+    ];
+    const locations = ['主会议室', '视频会议', '贵宾室', '电话间', '办公室', '报告厅', '分会场A', 'Zoom'];
+
+    function generateMeetingsForLeader(leaderIdx, weekDates) {
+        const meetings = [];
+        for (let dayIdx = 0; dayIdx < 7; dayIdx++) {
+            const date = weekDates[dayIdx];
+            const isWeekend = dayIdx >= 5;
+            const meetingCount = isWeekend ? (Math.random() < 0.3 ? 1 : 0) : Math.floor(Math.random() * 3) + 1;
+            for (let m = 0; m < meetingCount; m++) {
+                let startHour = 9 + Math.floor(Math.random() * 8);
+                let startMin = Math.random() < 0.5 ? 0 : 30;
+                let duration = 30 + Math.floor(Math.random() * 3) * 30;
+                let endHour = startHour + Math.floor((startMin + duration) / 60);
+                let endMin = (startMin + duration) % 60;
+                if (endHour >= 19) { endHour = 18; endMin = 0; startHour = 17; startMin = 30; }
+
+                const startStr = `${formatTwo(startHour)}:${formatTwo(startMin)}`;
+                const endStr = `${formatTwo(endHour)}:${formatTwo(endMin)}`;
+                const title = meetingTitles[Math.floor(Math.random() * meetingTitles.length)];
+                const location = locations[Math.floor(Math.random() * locations.length)];
+
+                meetings.push({
+                    dayIdx,
+                    startStr,
+                    endStr,
+                    title,
+                    location,
+                    dateObj: new Date(date.getFullYear(), date.getMonth(), date.getDate())
+                });
+            }
+        }
+        meetings.sort((a, b) => {
+            if (a.dayIdx !== b.dayIdx) return a.dayIdx - b.dayIdx;
+            return a.startStr.localeCompare(b.startStr);
+        });
+        return meetings;
+    }
+
+    function generateAllMeetings(weekDates) {
+        return leaders.map((_, idx) => generateMeetingsForLeader(idx, weekDates));
+    }
+
+    let cachedWeekDates = null;
+    let cachedAllMeetings = null;
+
+    function renderHeader(weekDates) {
+        const thead = document.getElementById('tableHeader');
+        let html = '<tr><th><i class="fas fa-user"></i> 领导 / 日期</th>';
+        weekDates.forEach((date, idx) => {
+            html += `<th>${formatDayHeader(date, idx)}</th>`;
+        });
+        html += '</tr>';
+        thead.innerHTML = html;
+    }
+
+    function renderFullTable() {
+        if (!cachedWeekDates || !cachedAllMeetings) return;
+        const weekDates = cachedWeekDates;
+        const allMeetings = cachedAllMeetings;
+        const tbody = document.getElementById('tableBody');
+        let html = '';
+
+        leaders.forEach((leader, idx) => {
+            const meetings = allMeetings[idx];
+            html += '<tr>';
+            html += `<td><div class="leader-info-cell">
+                <div class="leader-name"><i class="fas ${leader.avatar}"></i> ${leader.name}</div>
+                <div class="leader-title">${leader.title}</div>
+            </div></td>`;
+
+            for (let day = 0; day < 7; day++) {
+                const dayMeetings = meetings.filter(m => m.dayIdx === day);
+                if (dayMeetings.length === 0) {
+                    html += `<td><div class="empty-cell">—</div></td>`;
+                } else {
+                    html += '<td><div style="max-height: 200px; overflow-y: auto; scrollbar-width: thin;">';
+                    dayMeetings.forEach(m => {
+                        html += `<div class="meeting-item" 
+                            data-leader-idx="${idx}"
+                            data-day-idx="${day}"
+                            data-start="${m.startStr}" 
+                            data-end="${m.endStr}" 
+                            data-title="${m.title}"
+                            data-location="${m.location}"
+                            data-day-timestamp="${m.dateObj.getTime()}"
+                            title="点击查看详情 · 地点：${m.location}">
+                            <span class="meeting-time-range">${m.startStr}-${m.endStr}</span>
+                            <span class="meeting-title">${m.title}</span>
+                            <span class="meeting-location-full">${m.location}</span>
+                        </div>`;
+                    });
+                    html += '</div></td>';
+                }
+            }
+            html += '</tr>';
+        });
+        tbody.innerHTML = html;
+        updateStatusesOnly();
+    }
+
+    function updateStatusesOnly() {
+        const now = new Date();
+        document.querySelectorAll('.meeting-item').forEach(item => {
+            const startStr = item.dataset.start;
+            const endStr = item.dataset.end;
+            const dayTimestamp = parseInt(item.dataset.dayTimestamp);
+            if (!startStr || !endStr || isNaN(dayTimestamp)) return;
+
+            const meetingDate = new Date(dayTimestamp);
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            let statusClass = '';
+
+            if (meetingDate < today) {
+                statusClass = 'done';
+            } else if (meetingDate > today) {
+                statusClass = '';
+            } else {
+                const [sH, sM] = startStr.split(':').map(Number);
+                const [eH, eM] = endStr.split(':').map(Number);
+                const startTime = new Date(now); startTime.setHours(sH, sM, 0, 0);
+                const endTime = new Date(now); endTime.setHours(eH, eM, 0, 0);
+                const nowTime = now.getTime();
+
+                if (nowTime < startTime.getTime()) {
+                    statusClass = 'upcoming';
+                } else if (nowTime <= endTime.getTime()) {
+                    statusClass = 'ongoing';
+                } else {
+                    statusClass = 'done';
+                }
+            }
+
+            item.classList.remove('ongoing', 'upcoming', 'done');
+            if (statusClass) {
+                item.classList.add(statusClass);
+            }
+        });
+    }
+
+    function updateWeekRange() {
+        if (!cachedWeekDates) return;
+        const first = cachedWeekDates[0];
+        const last = cachedWeekDates[6];
+        const weekRangeStr = `${first.getFullYear()}年${first.getMonth()+1}月${first.getDate()}日 — ${last.getMonth()+1}月${last.getDate()}日`;
+        document.getElementById('weekRangeText').innerHTML = `<i class="far fa-calendar"></i> ${weekRangeStr}`;
+    }
+
+    function handleRefresh() {
+        updateStatusesOnly();
+        const btn = document.getElementById('refreshBtn');
+        btn.innerHTML = '<i class="fas fa-rotate"></i> 已刷新 <i class="fas fa-check" style="color:#10b981;"></i>';
+        setTimeout(() => {
+            btn.innerHTML = '<i class="fas fa-rotate"></i> 刷新状态';
+        }, 800);
+    }
+
+    function populateLeaderSelect() {
+        const select = document.getElementById('leaderSelect');
+        select.innerHTML = '';
+        leaders.forEach((leader, idx) => {
+            const option = document.createElement('option');
+            option.value = idx;
+            option.textContent = leader.name;
+            select.appendChild(option);
+        });
+    }
+
+    function showAddForm() {
+        const panel = document.getElementById('addFormPanel');
+        panel.classList.add('visible');
+        if (cachedWeekDates) {
+            const first = cachedWeekDates[0];
+            const last = cachedWeekDates[6];
+            const dateInput = document.getElementById('meetingDate');
+            const formatDate = (d) => d.toISOString().split('T')[0];
+            dateInput.min = formatDate(first);
+            dateInput.max = formatDate(last);
+            dateInput.value = formatDate(first);
+        }
+    }
+
+    function hideAddForm() {
+        document.getElementById('addFormPanel').classList.remove('visible');
+    }
+
+    function addNewMeeting() {
+        const leaderIdx = parseInt(document.getElementById('leaderSelect').value);
+        const dateStr = document.getElementById('meetingDate').value;
+        const startStr = document.getElementById('startTime').value;
+        const endStr = document.getElementById('endTime').value;
+        const title = document.getElementById('meetingTitle').value.trim();
+        const location = document.getElementById('meetingLocation').value.trim();
+
+        if (!dateStr || !startStr || !endStr || !title || !location) {
+            alert('请填写所有字段');
+            return;
+        }
+
+        if (startStr >= endStr) {
+            alert('结束时间必须晚于开始时间');
+            return;
+        }
+
+        const selectedDate = new Date(dateStr + 'T00:00:00');
+        const first = cachedWeekDates[0];
+        const last = cachedWeekDates[6];
+        if (selectedDate < first || selectedDate > last) {
+            alert(`日期必须在本周内 (${first.toLocaleDateString()} - ${last.toLocaleDateString()})`);
+            return;
+        }
+
+        const dayIdx = cachedWeekDates.findIndex(d => d.getTime() === selectedDate.getTime());
+        if (dayIdx === -1) return;
+
+        const newMeeting = {
+            dayIdx,
+            startStr,
+            endStr,
+            title,
+            location,
+            dateObj: new Date(selectedDate)
+        };
+
+        cachedAllMeetings[leaderIdx].push(newMeeting);
+        cachedAllMeetings[leaderIdx].sort((a, b) => {
+            if (a.dayIdx !== b.dayIdx) return a.dayIdx - b.dayIdx;
+            return a.startStr.localeCompare(b.startStr);
+        });
+
+        renderFullTable();
+        hideAddForm();
+
+        document.getElementById('meetingTitle').value = '';
+        document.getElementById('meetingLocation').value = '会议室';
+        document.getElementById('startTime').value = '09:00';
+        document.getElementById('endTime').value = '10:00';
+    }
+
+    function setupMeetingClick() {
+        const tbody = document.getElementById('tableBody');
+        tbody.addEventListener('click', (e) => {
+            const meetingDiv = e.target.closest('.meeting-item');
+            if (!meetingDiv) return;
+
+            const leaderIdx = meetingDiv.dataset.leaderIdx;
+            const leaderName = leaders[leaderIdx]?.name || '未知';
+            const title = meetingDiv.dataset.title;
+            const start = meetingDiv.dataset.start;
+            const end = meetingDiv.dataset.end;
+            const location = meetingDiv.dataset.location;
+            const dayIdx = meetingDiv.dataset.dayIdx;
+            const dayName = ['星期一','星期二','星期三','星期四','星期五','星期六','星期日'][dayIdx] || '';
+
+            alert(`📋 会议详情
+领导：${leaderName}
+日期：本周${dayName}
+时间：${start} - ${end}
+地点：${location}
+标题：${title}`);
+        });
+    }
+
+    function init() {
+        cachedWeekDates = getWeekDates();
+        cachedAllMeetings = generateAllMeetings(cachedWeekDates);
+
+        updateWeekRange();
+        populateLeaderSelect();
+        renderFullTable();
+        setupMeetingClick();
+
+        setInterval(updateClock, 1000);
+        setInterval(updateStatusesOnly, 60000);
+
+        document.getElementById('refreshBtn').addEventListener('click', handleRefresh);
+        document.getElementById('showAddFormBtn').addEventListener('click', showAddForm);
+        document.getElementById('cancelAddForm').addEventListener('click', hideAddForm);
+        document.getElementById('submitMeeting').addEventListener('click', addNewMeeting);
+    }
+
+    init();
+})();
+</script>
+</body>
+</html>
